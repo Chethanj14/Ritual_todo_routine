@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ritual Todo – Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ── Top Navigation ── -->
+    <header class="top-nav">
+        <div class="nav-brand">
+            <span class="brand-icon">🌟</span>
+            <div class="brand-text">
+                <span class="brand-title">RITUAL</span>
+                <span class="brand-sub">Daily Todo</span>
+            </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <nav class="tab-bar">
+            <button class="tab-btn active" data-section="MORNING" onclick="switchTab('MORNING', this)">
+                🌅 Morning
+            </button>
+            <button class="tab-btn" data-section="AFTERNOON" onclick="switchTab('AFTERNOON', this)">
+                ☀️ Afternoon
+            </button>
+            <button class="tab-btn" data-section="EVENING" onclick="switchTab('EVENING', this)">
+                🌆 Evening
+            </button>
+            <button class="tab-btn" data-section="NIGHT" onclick="switchTab('NIGHT', this)">
+                🌙 Night
+            </button>
+            <button class="tab-btn tab-success" data-section="SUCCESS" onclick="switchTab('SUCCESS', this)">
+                🏆 Daily Success 🔥
+            </button>
+        </nav>
+
+        <div class="nav-actions">
+            <button class="btn-dark-mode" onclick="toggleDarkMode()">🌙 Dark mode</button>
+            <button class="btn-logout" onclick="logout()">🚪 Logout</button>
+        </div>
+    </header>
+
+    <!-- ── Main Content ── -->
+    <main class="main-content">
+
+        <!-- Motivational Quote Banner -->
+        <div class="quote-banner">
+            <span id="quote-text">🌿 "Start before you feel ready ⚡"</span>
+        </div>
+
+        <!-- Daily Goal Progress (shown on ritual sections) -->
+        <div id="daily-goal-card" class="card daily-goal-card">
+            <div class="card-header">🎯 Daily Goal</div>
+            <p id="goal-text">You completed <strong id="completed-count">0</strong> / <strong id="total-count">0</strong> tasks today 🚀</p>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="overall-progress" style="width: 0%"></div>
+            </div>
+            <span id="overall-pct" class="progress-label">0% completed</span>
+        </div>
+
+        <!-- ── Ritual Section Panels ── -->
+        <div id="section-panel" class="section-panel">
+            <h2 class="section-title" id="section-heading">🌅 Morning Ritual ⏰ [ 3:40 AM → 11:00 AM ]</h2>
+
+            <!-- Add Task Form -->
+            <div class="add-task-form">
+                <input type="text" id="task-input" placeholder="Add new task..." maxlength="255">
+                <select id="priority-select">
+                    <option value="LOW">🟢 Low</option>
+                    <option value="MEDIUM" selected>🟡 Medium</option>
+                    <option value="HIGH">🔴 High</option>
+                </select>
+                <input type="date" id="date-input">
+                <button class="btn-add" onclick="handleAddTask()">+ Add</button>
+            </div>
+
+            <!-- Task List -->
+            <div id="task-list" class="task-list"></div>
+        </div>
+
+        <!-- ── Daily Success Panel ── -->
+        <div id="success-panel" class="success-panel hidden">
+            <h2 class="section-title">🔥 🏃 Daily Success</h2>
+
+            <!-- Guru AI Insight -->
+            <div class="guru-insight-card" id="guru-insight-card">
+                <span>🤖 <strong>AI Insight:</strong> <span id="guru-message">Loading...</span></span>
+            </div>
+
+            <!-- Per-section stats grid -->
+            <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+    </main>
+
+    <!-- ── Guru AI Floating Button ── -->
+    <button class="guru-btn" onclick="showGuruPopup()" title="Ask Guru AI">
+        🧘 Guru AI
+    </button>
+
+    <!-- ── Section Timer ── -->
+    <div class="timer-widget" id="timer-widget">
+        <div class="timer-label" id="timer-label">MORNING TIMER</div>
+        <div class="timer-display" id="timer-display">00:00:00</div>
+    </div>
+
+    <!-- ── Guru AI Popup ── -->
+    <div id="guru-popup" class="guru-popup hidden">
+        <div class="guru-popup-content">
+            <div class="guru-popup-header">
+                <div class="guru-popup-title">
+                    <span class="guru-icon">🧘</span>
+                    <div>
+                        <strong>Guru AI</strong>
+                        <span class="guru-status">● Online</span>
+                    </div>
+                </div>
+                <button class="guru-close" onclick="closeGuruPopup()">✕</button>
+            </div>
+            <div class="guru-messages" id="guru-messages">
+                <div class="chat-msg chat-msg-guru">
+                    <span class="chat-avatar">🧘</span>
+                    <span class="chat-bubble">Namaste! 🙏 I'm Guru AI, your personal productivity coach.<br><br>I can help you with:<br>📋 Task planning &amp; scheduling<br>💪 Motivation &amp; encouragement<br>📚 Study tips &amp; focus<br>🎯 Goal setting<br><br>What would you like help with today?</span>
+                </div>
+            </div>
+            <div class="guru-input-row">
+                <input type="text" id="guru-chat-input" placeholder="Ask Guru AI anything..." onkeypress="handleGuruKeyPress(event)">
+                <button class="guru-send-btn" onclick="sendGuruMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/darkmode.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/guru.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/timer.js"></script>
+    <script>
+        // Guard: redirect to login if not authenticated
+        if (!localStorage.getItem('jwt_token')) {
+            window.location.href = 'login.html';
+        }
+
+        // Set today's date as default in date picker
+        document.getElementById('date-input').valueAsDate = new Date();
+
+        // Initialize
+        let currentSection = 'MORNING';
+        loadDashboard();
+        loadSection('MORNING');
+        startTimer();
+    </script>
+</body>
+</html>
